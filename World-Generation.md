@@ -1,6 +1,6 @@
 # World generation, structures, fluids and input
 
-Back to [Home](Home.md); see also [Mod dimensions](Mod-Dimensions.md).
+Back to [Home](Home); see also [Mod dimensions](Mod-Dimensions).
 
 ## World generation
 

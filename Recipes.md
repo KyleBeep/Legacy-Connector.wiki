@@ -1,6 +1,6 @@
 # Changing legacy recipes
 
-Back to [Home](Home.md); see also [Bridges](Bridges.md).
+Back to [Home](Home); see also [Bridges](Bridges).
 
 Legacy recipes are ordinary modern recipes in a data pack (`legacyconnector_legacy_recipes`) placed below world data packs, so
 they are changed like any mod's recipes:

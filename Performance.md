@@ -1,6 +1,6 @@
 # Performance
 
-Back to [Home](Home.md).
+Back to [Home](Home).
 
 Measured on 2026-10-25 (0.2.7 plus fixes) in a real client: NeoForge 1.21.1, a 640x360 window, render distance 8, vsync off, the
 same seed and spot. Each setup ran three times, each with a fresh world:

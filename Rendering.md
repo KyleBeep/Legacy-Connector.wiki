@@ -1,6 +1,6 @@
 # Block and item rendering
 
-Back to [Home](Home.md); see also [Entities](Entities.md).
+Back to [Home](Home); see also [Entities](Entities).
 
 - **Textures:** `registerBlockIcons`/`registerIcons` run when the resource pack is generated; icon names become sprite
   ids (vanilla 1.7.10 names map through a rename table to the 1.21 names). `TextureMap`/`TextureAtlasSprite` are real:

@@ -1,6 +1,6 @@
 # Entities
 
-Back to [Home](Home.md); see also [Rendering](Rendering.md).
+Back to [Home](Home); see also [Rendering](Rendering).
 
 Each legacy entity class a mod registers (`EntityRegistry.registerModEntity` / `registerGlobalEntityID`) becomes a
 modern entity type. Its instances are run by a host: a vanilla entity (`PathfinderMob` for living ones, an `Enemy`

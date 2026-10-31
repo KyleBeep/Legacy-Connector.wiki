@@ -1,6 +1,6 @@
 # Compatibility and status
 
-Per-mod results are on the [compatibility site](https://kylepitcock.github.io/Legacy-Connector/). Back to [Home](Home.md).
+Per-mod results are on the [compatibility site](https://kylepitcock.github.io/Legacy-Connector/). Back to [Home](Home).
 
 | Legacy version | Status |
 |---|---|
@@ -13,7 +13,7 @@ Per-mod results are on the [compatibility site](https://kylepitcock.github.io/Le
 Not supported (and likely never fully): coremod transformers and mixins that patch legacy Minecraft code itself,
 LaunchWrapper tweakers. They are reported, and the rest of the mod still loads. Where a coremod only exists to change
 engine behaviour that has a modern equivalent, the layer bridges the behaviour instead (Galacticraft's gravity and
-silent space are applied per dimension, see *Dimension physics* in [Bridges](Bridges.md)).
+silent space are applied per dimension, see *Dimension physics* in [Bridges](Bridges)).
 
 ## Known compatibility issues
 
@@ -37,7 +37,7 @@ full run; "loads" does not mean every feature was played through.
 | `/locate structure` | Vanilla structures are found in legacy biomes (they join the vanilla biome tags). Structures drawn by legacy generators are found with `/locate structure legacyconnector:<name>` (the generator's name, lower case), among visited chunks only. | Not fixed. |
 | Tinkers' Construct materials on modern Tinkers | Not bridged: the real modern Tinkers' Construct exists only for 1.20.1, not NeoForge 1.21.1 (planned with the 1.20.1 target). | None. |
 | JourneyMap / Custom Main Menu / Inventory Tweaks (1.7.10 versions) | Loaded like any other legacy mod. Custom Main Menu replaces the title screen (`GuiOpenEvent`/`GuiScreenEvent` are bridged; its panorama, logo and splash draw, buttons are being verified). The other two are not verified. | Report what you see. |
-| FastCraft, Hodgepodge, NEID and other engine/launcher patches | Intentionally not loaded (see [Bridges](Bridges.md)). | Use their modern equivalents. |
+| FastCraft, Hodgepodge, NEID and other engine/launcher patches | Intentionally not loaded (see [Bridges](Bridges)). | Use their modern equivalents. |
 
 ## What happens to a mod
 

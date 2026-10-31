@@ -1,6 +1,6 @@
 # Architecture
 
-How the loader, the shim and the runtime fit together. Back to [Home](Home.md).
+How the loader, the shim and the runtime fit together. Back to [Home](Home).
 
 Legacy Connector translates a legacy mod jar at load time, links it against a hand-written shim of the old API (plus a synthesized API for whatever the shim lacks) and bridges its registrations to the modern registries.
 

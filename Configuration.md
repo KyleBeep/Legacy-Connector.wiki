@@ -1,6 +1,6 @@
 # Configuration
 
-Back to [Home](Home.md).
+Back to [Home](Home).
 
 Settings live in `config/legacyconnector.properties`, written with defaults and comments on first start.
 

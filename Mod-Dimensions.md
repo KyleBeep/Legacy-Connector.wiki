@@ -1,6 +1,6 @@
 # Mod dimensions
 
-Back to [Home](Home.md); see also [World generation](World-Generation.md).
+Back to [Home](Home); see also [World generation](World-Generation).
 
 A dimension a legacy mod registers with `DimensionManager.registerDimension` becomes the modern dimension
 `legacyconnector:dim_<id>`. Its chunk generator (`LegacyChunkGenerator`) runs the mod's `WorldProvider.createChunkGenerator()`:

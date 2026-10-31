@@ -1,6 +1,6 @@
 # Bridges
 
-Library bridges and engine bridges. Back to [Home](Home.md); see also [Architecture](Architecture.md).
+Library bridges and engine bridges. Back to [Home](Home); see also [Architecture](Architecture).
 
 ## Outdated dependencies
 
