@@ -12,4 +12,5 @@
 - [Performance](Performance)
 - [Compatibility and status](Compatibility-and-Status)
 - [Development](Development)
+- [Gameplay test log](Gameplay-Test-Log)
 - [Addon API](Addon-API)
