@@ -2,6 +2,7 @@
 
 - [Architecture](Architecture)
 - [Bridges](Bridges)
+- [Library candidates](Library-Candidates)
 - [World generation](World-Generation)
 - [Mod dimensions](Mod-Dimensions)
 - [Entities](Entities)

@@ -10,6 +10,7 @@ technical documentation; the [README](https://github.com/kylepitcock/Legacy-Conn
 |---|---|
 | [Architecture](Architecture) | Loader, shim, synthesized API, runtime; the legacy loader behaviour that is reproduced |
 | [Bridges](Bridges) | Outdated dependencies replaced by modern mods, and every engine bridge with its state |
+| [Library candidates](Library-Candidates) | Modern libraries that could replace hand-rolled code (Pehkui adopted for entity size) |
 | [World generation](World-Generation) | Biomes, world types, structures, fluids and input |
 | [Mod dimensions](Mod-Dimensions) | Dimensions registered by legacy mods, runtime dimensions, mixed 1.7.10/1.12.2 packs |
 | [Entities](Entities) | Entity hosts, AI, attributes, renderers and models |
