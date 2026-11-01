@@ -19,6 +19,40 @@ measurements is part of Legacy Connector, so "no legacy mods" means Legacy Conne
 not a NeoForge install without it. Translation costs about 0.4 to 0.7 s per large jar (AgriCraft, Applied Energistics 2,
 Botania) on first launch.
 
+## Memory
+
+Legacy views of modern objects (the `World` of a level, an entity's legacy `Entity`, a connection's `NetworkManager`, ...) are
+cached per object so legacy code sees one object per modern one. The caches have weak keys, but each view holds its modern
+object, so an entry never goes away on its own. Each switch below is a `perf.*` key in [Configuration](Configuration);
+none duplicates FerriteCore or ModernFix (they work on modern block states, models, shapes and resources, not on these maps).
+
+- `perf.releaseUnloadedLevels` (on): every client level left behind by a dimension change stayed in memory through its `World`
+  view, entity views and tile views (all its chunks, entities and light data: tens of MB at render distance 8, over 100 MB at 16),
+  and every integrated server of a closed singleplayer world through `MinecraftServer`, `Scoreboard` and `GameRules` views. The
+  entries of a level are removed when `LevelEvent.Unload` has reached every other listener (legacy `WorldEvent.Unload`
+  handlers have seen the view), those of a server after `ServerStoppedEvent`. Entity and tile views of an unloaded level are
+  swept too (they used to be kept until the entity was removed, which never happens to a dropped client level). A released
+  view stays the same object for anyone who holds it: asked for again (chunk unload events after the level's at shutdown), the
+  released view comes back while it is held (weak reference), otherwise a new one, which compares equal (views compare by level).
+- `perf.sweepRemovedPlayers` (on): player views were never swept (players change dimension in place, removed and revived in one
+  call), so the old player of every death and respawn stayed. A player removed for another reason than a dimension change at two
+  sweeps in a row (20 to 40 s) is swept.
+- `perf.sweepDeadViews` (on): the 1.7.10 `NetworkManager` of a connection (holding its packet listener, player and on the client the
+  level) is swept two sweeps after its channel closed; the modern container view of a legacy inventory once its block entity is
+  removed or unloaded; the 1.12.2 view of a game block entity likewise.
+- `perf.weakStackViews1122` (off): 1.12.2 keeps one live view per modern item stack, and every stack it ever viewed stayed in
+  memory. With the switch on a view is held weakly unless it made capabilities (their providers may hold state that is not in the
+  tag); tag changes still pending are held by the flush list. Off by default: a mod that keeps a tag compound without its stack
+  and changes it later would see the change lost.
+- `perf.releaseLoaderData` (on): the loader is an FML service whose classes live as long as the game. On a translation run it
+  read the legacy hierarchy, method and field tables (about 3 MB of text per version, several times that as maps), MCP name tables
+  and the class infos of every library class it linked against; they stayed for the whole session. They are dropped when
+  discovery ends.
+
+Profiles of an ATM10 client and server with about seven legacy mods (CPU samples, 2026-10-31) show the legacy layer in under
+3% of the allocating frames of the render thread and under 0.5% on the server thread: the heap of such a pack is the modern
+mods'. Heap histograms (`/spark heapsummary`) are what attributes the rest.
+
 ## World generation writes and per-tick work
 
 - Blocks that a legacy generator writes into a chunk that does not exist yet are kept and placed during that chunk's own
@@ -26,6 +60,53 @@ Botania) on first launch.
   already loaded go through `Level.setBlock` (in ATM10 Sable's per-block hook made that path about 3% of the server tick).
 - The legacy `previousEquipment` copy that follows every `LivingUpdateEvent` wraps only equipment slots whose modern stack
   changed.
+
+## Server tick switches
+
+Profile data from ATM10 put the legacy layer at 8.6% of the server thread (event bridges, `LivingUpdateEvent` for every living
+entity, tile entity tickers, view and block lookups). Each optimization below has its own `perf.<name>` key in
+`config/legacyconnector.properties` (read once at startup, see [Configuration](Configuration)); all default to `true` because they
+keep the legacy behaviour. They touch only Legacy Connector's own objects, so they do not overlap with Lithium/Canary/Radium,
+ModernFix, C2ME, ServerCore, AI-Improvements or Clumps (those optimize vanilla code paths; none of them knows legacy hosts).
+
+| Key | What it does | Why it is safe |
+| --- | --- | --- |
+| `perf.staticTileEntities` | A legacy tile entity host learns on its first tick whether its tile entity ticks and, if not, asks its chunk to drop its ticker (`StaticTickers`, `LevelChunkStaticTickerMixin` wraps `BlockState.getTicker` in `LevelChunk.updateBlockEntityTicker` for hosts only). Static legacy machines, cables, storage blocks and decorations then cost nothing per tick; vanilla's ticker wrapper did a ticking-range lookup, a profiler push and a block state check for each of them every tick. A tile entity whose class only has the shim's empty `updateEntity()` is never ticked either | 1.7.10 Forge added a tile entity to the ticking list only if `canUpdate()` returned true when it was added (decided once, as here); IndustrialCraft 2's rule (a tile that overrides `updateEntity()` ticks whatever `canUpdate()` says) is kept. 1.12.2 ticked only `ITickable` tile entities. A host whose tile entity changes (`setTileEntity`, a metadata change that refreshes it) gets its ticker back. A tile that crashed while ticking already stopped ticking; now its ticker goes too |
+| `perf.blockLookupCache` | `BlockBridge.legacyBlock` kept the legacy block of each modern block in a map behind the bridge's lock, taken on every legacy `getBlock` on every thread (server and world generation threads queued on it). The answer now sits in a field on the modern block (`BlockSlotMixin`); only the first lookup per block takes the lock. The 1.7.10 metadata of a vanilla state sits on the state (`BlockStateSlotMixin`) | The answer for a modern block never changes once made (the map entries were never replaced); the field mirrors the map |
+| `perf.itemLookupCache` | `ItemBridge.legacyOfModern` (every legacy view of a vanilla or modern-mod stack: equipment of every living entity each tick, DragonAPI's per-stack inventory events) read a concurrent map, about 1% of the ATM10 server thread as self time. The answer is kept on the modern item (`ItemSlotMixin`) with a generation number | The map is cleared whenever a legacy name is indexed; that bumps the generation, so an answer kept from before is never used |
+| `perf.worldViewCache` | `World.mcc$wrap(level)` (every legacy block, tile and entity callback) looked the view up in a synchronized weak map. Real levels keep their view in a field (`LevelSlotMixin`); generation regions and other mods' copies of a level keep their own paths | The same view object the map holds |
+| `perf.entityViewCache` | `EntityBridge.wrap(entity)` (every legacy event and callback of every entity each tick) read a weak-keyed concurrent map; the view is now kept on the entity (`EntitySlotMixin`) | Set wherever the map is set; the map still records all views for saving extended properties and sweeping |
+| `perf.reuseBlockPos` | 1.7.10 `World.getBlock` and `getBlockMetadata` read through one `MutableBlockPos` per thread instead of allocating a `BlockPos` per call | Used only for one `getBlockState` of a chunk that is known to be loaded (no nested legacy code can run while the position is in use); vanilla passes mutable positions to `getBlockState` everywhere |
+| `perf.hookOverrideCache` | Entity hosts ask "does the legacy class override hook X" every tick (`isPushedByWater`, `updateRidden`, `decreaseAirSupply`, `collideWithEntity`, ...); the cache built a string key and a capturing lambda per call. Now a per-class table compared by parameter arrays (`OverrideCache`), and the hot callers pass constant parameter arrays | Same answers, computed by the same hierarchy walk |
+
+Checked and already cheap: the legacy event buses cache "has a listener for this event class" per class (cleared on register,
+unregister and handler disabling), and every per-tick bridge (`EntityTickEvent`, `PlayerTickEvent`, `LevelTickEvent`, the DragonAPI
+events) checks it before building a legacy event; legacy blocks are random-ticked only if `getTickRandomly()` is true (modern
+chunk sections skip random ticks for sections without such blocks).
+
+## World load
+
+Measured from the log of an All the Mods 10 world creation (about 450 mods, 7 legacy 1.7.10 mods: Thaumcraft, Witchery and the Reika
+mods). Creating the world took about 75 s from the data pack load to the spawn area: 33 s of data pack reload (141895 recipes, KubeJS),
+4 s of server start, 33 s creating the 42 levels and 0.8 s for the spawn area. Legacy Connector's share and what was done about it:
+
+- **Feature order cycle (fixed, not a switch).** ChromatiCraft registers one world generator twice. FML keeps generators in a set, so a
+  second registration only changes the weight; the layer listed it twice, which put its placed feature twice into every biome. That is a
+  feature order cycle in every dimension: vanilla's feature indexer fails and Biolith falls back to its resilient indexer, which dropped
+  858 cycle edges caused by it (of 1412; the rest came from a modern mod) while the levels were created (18 s of indexing in total). The
+  generator also ran twice per chunk. Now a generator is registered once and the biome modifier lists every generator once.
+- `perf.lazyPackMetadata` (default on): the game opens every pack once just to read its metadata when it scans the pack repository, and
+  the generated packs built all their files each time (the legacy data pack was built three times per world creation, 0.2 to 0.7 s each).
+  The metadata-only open builds nothing now.
+- `perf.biomeJarCache` (default on): every build of the legacy data pack read the vanilla biome templates and resolved about 150 vanilla
+  and NeoForge biome tags from the jars again (about 0.4 s of the first build in ATM10: "Generated 22 legacy biome(s)", "Legacy biomes
+  joined 7 biome tag(s)"). They are read once per session now.
+- `perf.asyncBiomeSample` (default on): the diagnostic "Biome sample around spawn" (1089 biome source lookups, up to 0.1 s in ATM10)
+  runs on a background worker after the server started instead of delaying the first ticks the joining player waits for.
+
+The spawn area size is vanilla's game rule `spawnChunkRadius` (default 2; `/gamerule spawnChunkRadius 0` keeps no chunks loaded around
+the spawn and makes "Preparing spawn area" almost instant); Legacy Connector does not change it. Chunk generation in parallel and faster
+world generation are left to C2ME and friends.
 
 ## Legacy rendering on the client
 
@@ -45,3 +126,28 @@ one lock of the legacy render emulation. Since then:
   (it built a capturing lambda per post), HUD overlay Pre, Post and Text events are each built only when a listener receives that kind,
   `RenderLivingEvent` work is skipped unless listened to, and DragonAPI's reflective events no longer copy their constructor's parameter types per post.
 - Tile entity renderers are culled by distance and bounding box as in 1.7.10.
+
+## Client memory and frame time switches
+
+Each has a `perf.*` key in `config/legacyconnector.properties` (see [Configuration](Configuration)). Those on by default draw the same pixels;
+none replaces what Sodium, Embeddium, Iris, ImmediatelyFast, EntityCulling, ModernFix, FerriteCore, MoreCulling or Flywheel do (they work on
+vanilla and modern content; these work on what the legacy layer generates).
+
+| Key | Default | What it does | Expected effect |
+| --- | --- | --- | --- |
+| `perf.shareBlockModels` | on | A 1.7.10 block got one generated model per metadata value (`_m0` .. `_m15`), baked 16 times even when all were the same; identical ones are written once and the variants name the first. 1.12 variant models with the same parent and textures are shared the same way | About 2 KB of baked quads and JSON per duplicate; with 1500 legacy blocks, most drawing all values alike, 20-30 MB of heap and a shorter model bake |
+| `perf.shareItemModels` | on | Legacy subtype items (`mod:name_N`) and block items whose model files are identical keep one baked model after baking. An `item/generated` model of a 16x16 icon is a few hundred quads | 20-50 KB per duplicate item model. Off by itself with ModernFix (dynamic resources bake models on demand) |
+| `perf.packSpill` | on | The generated resource and data packs live as long as the resource manager (the whole session); each file's bytes move to one scratch file (unlinked while open, removed with the process) on its first read and are read back from it later | Every generated model, blockstate, recolored texture and translated recipe leaves the heap: 10-50 MB in large packs. Any I/O failure keeps the bytes in memory |
+| `perf.cacheTextureLocations` | on | A legacy mod texture location remembers the modern location it binds | In ATM10 (spark `kMioCFEa5y`) `TextureLocations.modern` was 0.11% of the render thread, from Thaumcraft's eldritch renderers binding their textures per frame |
+| `perf.cullLegacyParticles` | on | Legacy particles whose renderer is a built-in one (the default quad, the vanilla particle classes) are skipped when a box around them is outside the view frustum (1.7.10 drew all of them) | Proportional to particles behind the camera; Thaumcraft's and Reika's swarms |
+| `perf.cullModParticles` | off | The same for particles drawn by mod code, with a wider box | Beams and rings drawn from a particle outside the view could vanish |
+| `perf.particleSetting` | on | 1.7.10's `GameSettings.particleSetting` follows the vanilla option (All 0, Decreased 1, Minimal 2): mods that check it spawn fewer particles, as they did in 1.7.10 | Only with Decreased or Minimal |
+
+Without a switch (always on, no behaviour change): the legacy particle pass returns at once when no legacy particle is alive (it set up its state
+and flushed the buffer source every frame: 0.14% of the render thread in ATM10 with Sodium's fully buffered source), the 1.12 default particle
+quad is written without new arrays per particle and frame, and the missing-texture check of each bind no longer locks a map bin.
+
+Not done: identical textures under different names stay separate atlas sprites (sharing them would rewrite every model and icon that names them);
+GUI renders of legacy item renderers are not cached (a renderer's output can depend on time or NBT, which cannot be detected reliably).
+ModernizedTextures and LegacySprites keep their own PNG caches for reloads.
+
