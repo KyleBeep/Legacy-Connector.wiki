@@ -15,3 +15,4 @@
 - [Development](Development)
 - [Gameplay test log](Gameplay-Test-Log)
 - [Addon API](Addon-API)
+- [Legacy 1.20.1 estimate](Legacy-1.20.1-Estimate.md)

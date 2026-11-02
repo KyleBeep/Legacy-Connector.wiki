@@ -23,3 +23,4 @@ technical documentation; the [README](https://github.com/kylepitcock/Legacy-Conn
 | [Compatibility and status](Compatibility-and-Status) | Status per legacy version, known issues, reading the report |
 | [Development](Development) | Building, testing, project layout |
 | [Addon API](Addon-API) | Writing addons for legacy mods |
+| [Legacy 1.20.1 estimate](Legacy-1.20.1-Estimate.md) | Effort, approach options and risks for supporting 1.20.1 Forge (and Sinytra) mods |
