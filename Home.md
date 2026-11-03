@@ -20,6 +20,7 @@ technical documentation; the [README](https://github.com/kylepitcock/Legacy-Conn
 | [Recipes](Recipes) | Changing legacy recipes with data packs, KubeJS and MineTweaker |
 | [Configuration](Configuration) | `config/legacyconnector.properties` |
 | [Performance](Performance) | Measured memory, frame rate and startup cost |
+| [Troubleshooting](Troubleshooting) | Join failures such as "length wider than 21-bit", measuring join payload sizes |
 | [Compatibility and status](Compatibility-and-Status) | Status per legacy version, known issues, reading the report |
 | [Development](Development) | Building, testing, project layout |
 | [Addon API](Addon-API) | Writing addons for legacy mods |

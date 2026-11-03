@@ -11,6 +11,7 @@
 - [Recipes](Recipes)
 - [Configuration](Configuration)
 - [Performance](Performance)
+- [Troubleshooting](Troubleshooting)
 - [Compatibility and status](Compatibility-and-Status)
 - [Development](Development)
 - [Gameplay test log](Gameplay-Test-Log)
