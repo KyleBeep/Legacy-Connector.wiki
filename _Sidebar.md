@@ -1,6 +1,7 @@
 **[Home](Home)**
 
 - [Architecture](Architecture)
+- [Coremods](Coremods)
 - [Bridges](Bridges)
 - [Library candidates](Library-Candidates)
 - [World generation](World-Generation)

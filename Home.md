@@ -9,6 +9,7 @@ technical documentation; the [README](https://github.com/kylepitcock/Legacy-Conn
 | Page | What |
 |---|---|
 | [Architecture](Architecture) | Loader, shim, synthesized API, runtime; the legacy loader behaviour that is reproduced |
+| [Coremods](Coremods) | Legacy coremods that patch Minecraft itself: how their hooks are recorded and replayed, what works, what cannot, how to add a place |
 | [Cache and Redistribution](Cache-and-Redistribution) | What the translation cache contains, the provenance watermark, why translated jars are not loaded from mods/ |
 | [Bridges](Bridges) | Outdated dependencies replaced by modern mods, and every engine bridge with its state |
 | [Library candidates](Library-Candidates) | Modern libraries that could replace hand-rolled code (Pehkui adopted for entity size) |
