@@ -13,7 +13,7 @@ How they behave:
 
 <!-- switches:begin (generated from Flags, CompatFlags and LoaderFlags; run SwitchRegistryTest with SWITCH_DOCS_UPDATE=1 to rewrite) -->
 
-129 switches. "Read by" says which half of the layer reads (or, for internal ones, sets) the property.
+132 switches. "Read by" says which half of the layer reads (or, for internal ones, sets) the property.
 
 ### Debug (25)
 
@@ -105,11 +105,13 @@ How they behave:
 | `mc125.corpus` | path | `unset` | loader | Directory of the real 1.2.5 archives of the bridge corpus test. |
 | `shim.client.update` | string | `unset` | runtime | true: unit test rewrites the shim client type baseline when nothing is new; force: also adds new entries. |
 
-### Perf (3)
+### Perf (5)
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
 | `legacyconnector.directMemoryGcMb` | long | `1024` | runtime | Direct memory in MB above which the guard requests a garbage collection. |
+| `legacyconnector.displayListBake` | toggle | `true` | runtime | false turns off baking legacy display lists into GPU meshes (every call replays the recorded draws again). |
+| `legacyconnector.displayListBakeMb` | int | `256` | runtime | Megabytes of GPU geometry the baked display lists may hold in all (more lists are replayed). |
 | `legacyconnector.itemLock` | toggle | `true` | runtime | false turns off the render lock that item rendering forces (measurement switch). |
 | `legacyconnector.translationThreads` | int | `0` | loader | Threads translating jars at once (0 = automatic). |
 
@@ -139,7 +141,7 @@ How they behave:
 | `legacyconnector.mc125.clientCallbacks` | flag | `false` | runtime | Switch for A/B checks of 1.2.5 client callbacks (read live). |
 | `legacyconnector.renderLock` | flag | `unset` | both | true: legacy renderers take the capture lock (the loader sets it when a jar has a render library with static state). |
 
-### Tool (21)
+### Tool (22)
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
@@ -154,6 +156,7 @@ How they behave:
 | `gap.translated.dir` | path | `unset` | loader | 1.20.1 gap analyzer: directory to keep the translated jars in. |
 | `legacyconnector.check.assets` | string | `unset` | loader | false: the offline check skips the resource check. |
 | `legacyconnector.check.bridges` | string | `unset` | loader | false: the offline check treats the jars as plain mods (no library bridges). |
+| `legacyconnector.check.coremods` | string | `unset` | loader | true: the offline check runs the set's coremod class transformers over the jars' classes. |
 | `legacyconnector.check.json` | path | `unset` | loader | File the offline check writes its result to as JSON. |
 | `legacyconnector.check.keep` | path | `unset` | loader | Directory the offline check keeps the translated jars in. |
 | `legacyconnector.check.quiet` | string | empty | loader | -q: the offline check does not print the link report. |
