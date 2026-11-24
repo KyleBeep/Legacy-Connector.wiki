@@ -20,6 +20,7 @@ technical documentation; the [README](https://github.com/kylepitcock/Legacy-Conn
 | [Create and Sable](Create-and-Sable) | Legacy blocks on Create contraptions and Aeronautics/Sable ships |
 | [Recipes](Recipes) | Changing legacy recipes with data packs, KubeJS and MineTweaker |
 | [Configuration](Configuration) | `config/legacyconnector.properties` |
+| [Diagnostic switches](Diagnostic-Switches) | Every `-Dlegacyconnector.*` system property: type, default, what it does (generated from the code) |
 | [Performance](Performance) | Measured memory, frame rate and startup cost |
 | [Troubleshooting](Troubleshooting) | Start-up failures (Mixin modules, file names, missing dependencies), join failures such as "length wider than 21-bit", measuring join payload sizes |
 | [Compatibility and status](Compatibility-and-Status) | Status per legacy version, known issues, reading the report |

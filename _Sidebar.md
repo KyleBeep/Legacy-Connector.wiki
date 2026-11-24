@@ -11,6 +11,7 @@
 - [Create and Sable](Create-and-Sable)
 - [Recipes](Recipes)
 - [Configuration](Configuration)
+- [Diagnostic switches](Diagnostic-Switches)
 - [Performance](Performance)
 - [Troubleshooting](Troubleshooting)
 - [Compatibility and status](Compatibility-and-Status)
