@@ -90,6 +90,15 @@ python3 tools/extract_legacy_hierarchy.py 1.7.10
   while one runs.
 - Translation results are cached per jar and mod set (`run-*/.legacyconnector/cache`). After changing the loader, linker, stubber or shim,
   delete the cache or the old translation is reused.
+- **Shared translation cache (optional, off by default).** Worktrees that run the same suites each retranslate the same jars. Set
+  `LEGACYCONNECTOR_SHARED_CACHE=<dir>` (or `-Dlegacyconnector.sharedCache=<dir>`; `build.gradle` forwards the variable to every game run, so
+  `verify.sh`, `run-subset.sh` and `quick-shots.sh` pick it up) and a local cache miss is first looked up there by the full 256-bit key (jar bytes, mod-set digest,
+  loader build id, runtime and shim index digests, side, 1.2.5 hosting, and the compat/workaround/debug switches set to a non-default value); a
+  local translation is published there. An entry is a directory `<key>/` with the translated jar, its `.synth.txt`/`.links.txt`/`.risk.txt` and a manifest of
+  sizes and SHA-256 hashes; it is built under a `.tmp-` name and renamed into place atomically, never overwritten, verified on every read (a corrupt entry is
+  logged and ignored) and restored by hard link when the volume allows it, else copy. Processes of several worktrees can share one directory (no lock is held
+  while translating; the loser of a race discards its copy). The log has one line per hit and publish and a summary line (`shared cache ...: N hit(s), M miss(es), K published`)
+  after the translation. The directory only grows: delete it to reset. To measure the gain: run one suite in worktree A, then the same suite in worktree B (both with the variable set); B logs hits instead of `translated ...` lines.
 - On a Windows desktop (no Docker) `tools/dev/quick-shots.sh` runs the graphical test directly in about a minute (superflat world, short render
   distance, a dozen blocks and items per mod); mods go in `run-screenshots/mods`.
 - Headless server probing (no window): `./gradlew runServerSubTest -PautostopTicks=0 -PserverScript=probe -PserverScriptMod=<legacy mod id>` runs a long-lived server that executes
@@ -190,6 +199,18 @@ committed baseline (no argument runs every suite; about 2 to 5 minutes per suite
 - **Entity self test determinism:** the test pins the world to night with the daylight/weather cycles and mob griefing off (undead no longer burn
   in sunlight, whose timing made `entOk` vary between identical runs); the AI still runs, so an entity that dies from its own code counts as removed.
 
+## Re-rating stale rows (`tools/compat/rerate.py`)
+
+Rows of `docs/data/mods.json` rated "fails" long ago often predate fixes, and probe results never override client or corpus rows. `rerate.py`
+re-tests them: `python tools/compat/rerate.py --mc 1.12.2 --status fails [--source client,corpus,probe,none] [--name frag] [--limit N]`.
+It selects the rows, finds each mod's jar with `tools/dev/verify/picker.py` (the folders of `verify.sh`, the same version rules) and the
+dependencies the row's notes name (`requires X`, the package of a `NoClassDefFoundError`; `--deps file.tsv` adds `mod name<TAB>fragment,fragment`),
+and plans groups of at most `--group-size` (3) mods of one Minecraft version. Each group becomes a temporary suite run by `tools/dev/verify.sh`
+(own port, `run-verify/zz-rerate-*`), after waiting until `--min-free-gb` (6) of RAM is free; the log goes to `from_client.py` with the label
+`rerate <date>` (new "client" rows; the old rows stay and rank lower). `--plan` prints the groups and the rows it cannot test (no jar, a required
+dependency missing) and starts nothing; `--dry-run` runs but rates into a scratch copy. The old -> new table is printed and written to
+`build/devtools/rerate-<date>.txt`. Unit tests: `python -m unittest tools/compat/test_rerate.py`.
+
 ## Practices learned on 2026-11-16
 
 - **Wiki links.** `python tools/dev/check_wiki_links.py` checks every relative link and anchor in `docs/wiki` and `README.md` and lists pages Home.md does not link; run it after adding a page.
@@ -214,6 +235,7 @@ time; no argument runs every scenario). Scenarios are `tools/dev/verify/scenario
 mods: 1.7.10 Thaumcraft-1.7.10        one line per jar: <version-folder> <jar fragment>, looked up like the server suites (SEARCH in verify/client.py)
 world: minecraft:flat                 optional (default flat)
 cmd /give @s thaumcraft:itemthaumonomicon   any RemoteControl verb as is (cmd, wait n, slot n, look yaw pitch, use, useitem, holduse n, ...)
+reload                                    saves, closes and opens the singleplayer world again (what quit and rejoin does to chunks, entities and block entities); the step waits until the player is back
 expect LegacyScreen :: mc.screen == null ? "none" : mc.screen.getClass().getName()
 shot tc4-book                         screenshot
 logabsent StackOverflowError          fails when logs/latest.log contains the pattern
@@ -305,6 +327,46 @@ Every mixin of the layer was checked against the mixin targets of Sodium, Iris, 
 parameter or `@Shadow` typed `Reference2ObjectArrayMap` crashed every pack with FerriteCore at boot (JVM verification), because FerriteCore changes the field's type.
 Prefer injectors that need no such type (inject at `RETURN`/`NEW`, public accessors, MixinExtras `WrapOperation`) and check the table in the audit. The suite
 `atm9-1201-stable` carries FerriteCore as a guard, so a regression of this kind fails `tools/dev/verify.sh` without a manual pack test.
+
+## State across world loads
+
+A single-player session keeps its JVM when the player quits to the title and opens another world, so every static field of the layer and of the
+shim lives on into the next world. A static that holds, or was derived from, something of one world is wrong in the next. Issue 113 was one case:
+vanilla's component `EncoderCache` kept the failed encode of a holder of the first world's enchantment registry and served it for the equal, valid
+holder of the second. Server stops and client logouts are therefore the lifecycle points to reset at.
+
+**Rule.** A static (or a field of a singleton) must be (a) world-independent: registrations mods made while loading, built-in registry entries (items,
+blocks, mob effects, potions), names, resource keys, log throttles, scratch `ThreadLocal`s of one call; or (b) keyed weakly or per level/server and
+removed when that level unloads or that server stops (`LevelReleases.onLevelUnload`/`onServerStopped`, or a `LevelEvent.Unload` listener); or
+(c) reset by one `WorldStateReset` action. Holders of datapack registries (enchantments, biomes, dimension types, damage types, structures, features,
+trim materials, banner patterns, jukebox songs, painting variants), `RegistryAccess`/`HolderLookup` objects, ids derived from a running server's
+levels and anything caching a result computed from them are world-dependent. Do not scatter `ServerStoppedEvent` listeners:
+
+- `core/WorldStateReset`: `onServerStopped(Runnable)`, `onClientLogout(Runnable)`, `onWorldLeft(Runnable)` (both); register from the owner's static
+  initializer; actions run on the thread that fires the event, one failing action does not stop the others.
+- A `ThreadLocal` that holds world state (the render thread's copy cannot be cleared from the server thread) carries a generation counter bumped by
+  the reset and ignores older entries (`MigrateContext`).
+- Reset on stop/logout, not on server start: the data pack reload of an integrated server runs before `ServerAboutToStartEvent`, so state remembered
+  there belongs to the new world and a start-time clear would erase it.
+
+**Scanner.** `python tools/dev/static_state_audit.py [--summary]` reads the sources (no build needed, 6 s) and writes
+`tools/dev/agent-tasks/static-state-audit.tsv` (class, field, type, category, lifecycle, cleared-where) for every static whose type or name suggests
+per-world state (level, server, registry/holder, block entity, entity, player, storage, scoreboard, recipe, scheduler, item stack, dimension map,
+cache). `lifecycle` is `weak` (weak keys/values), `cleared` (some code clears or reassigns it: check it is a lifecycle point), `none` (never cleared) or
+`reviewed-<verdict>` from `tools/dev/agent-tasks/static-state-reviewed.tsv` (hand verdicts: ok, keyed, fixed, left, with the reason). After adding a
+static of these kinds, rerun it: a new `none` row is a decision to take (make it world-independent, key it, or add a reset) and a line in the reviewed file.
+Limits: it sees `static` fields only (not the instance fields of singletons held in a static), matches clears by name, and cannot tell a clear at
+the right moment from one in a method nobody calls on a stop.
+
+Audit of 2026-11-24 (267 candidates): 145 world-independent, 23 keyed per level/server with an unload or stop hook, 42 weak, 37 cleared in the owner (reviewed
+by hand), 10 fixed, 8 left. Fixed: the remembered registry access of `MigrateContext` (a fallback and the render thread's local both outlived the
+world), the dimension ids of the 1.12.2 `DimensionManager` (numbered in order of first sight, so a second world got other ids than after a restart),
+`EntityTracker.REMOVED` (returned the first world's entities by id), `VanillaVillageBuildings`/`VanillaOreGate`/`VanillaOreGate1122` caches (answers
+from the first world's data packs, an empty answer before any server cached for good), `ArrivalUnstick` and the 1.6.4 `ModLoader` command bookkeeping.
+Left: client statics that keep the old `ClientLevel` or player until the next client tick (Beta presentation classes; memory only, they compare by identity
+and reset on a change).
+Client check after a change here: scenario `reload-twice` (create a world, quit to title, open another, act with enchanted and modded items), plus a
+`jmap -histo:live` that shows no old `ServerLevel`/`ClientLevel`.
 
 ## Keeping the core mod-agnostic
 
