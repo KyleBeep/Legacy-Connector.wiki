@@ -10,7 +10,7 @@ come after 1.20.1 is stable, and each is built on the one before. Back to [Home]
 | 1.7.10 | 560 of 696 jars link | 78 jars with unresolved references (a long tail, plus three regressions); behaviour: several mod fluids do not flow in the self test, structure chests roll their loot when a mod merely looks at them, GL defaults in legacy renderers |
 | 1.12.2 | 604 of 706 | Links are nearly closed (5 jars with shim gaps). The gap is behaviour and assets: 1,041 asset references lost in translation in 37 jars, and a backlog of client rendering fixes that were never checked in game |
 | 1.6.4, 1.5.2, 1.4.7 | most jars of small sets link | Rendering and GUI of the sprite-sheet era, not symbols. The sets were small; the MCArchive sets added today are the first broad measurement |
-| Beta 1.7.3 | 64 of 72 archives link | Links, but mostly through placeholders: 2,822 synthesized members and 296 missing ones ([work list](https://github.com/kylepitcock/Legacy-Connector/blob/master/tools/dev/agent-tasks/b1.7.3-missing-stubs.md)) |
+| Beta 1.7.3 | 64 of 72 archives link | Links, but mostly through placeholders: 2,822 synthesized members and 296 missing ones ([work list](https://github.com/KyleBeep/Legacy-Connector/blob/master/tools/dev/agent-tasks/b1.7.3-missing-stubs.md)) |
 | 1.20.1 | 99 of 506 (ATM 9) | The weakest: 264 jars need layer support, 108 report a missing dependency, and mixins whose targets changed are not repaired |
 
 Two conclusions for what follows:
