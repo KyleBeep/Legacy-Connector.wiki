@@ -13,7 +13,7 @@ How they behave:
 
 <!-- switches:begin (generated from Flags, CompatFlags and LoaderFlags; run SwitchRegistryTest with SWITCH_DOCS_UPDATE=1 to rewrite) -->
 
-181 switches. "Read by" says which half of the layer reads (or, for internal ones, sets) the property.
+183 switches. "Read by" says which half of the layer reads (or, for internal ones, sets) the property.
 
 ### Debug (30)
 
@@ -50,7 +50,7 @@ How they behave:
 | `legacyconnector.traceHandlers` | string | `unset` | runtime | Part of a legacy event handler name: logs the first 60 runs of matching handlers. |
 | `legacyconnector.traceMessages` | flag | `false` | runtime | Logs the first 400 legacy network messages as they arrive. |
 
-### Test (72)
+### Test (73)
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
@@ -112,6 +112,7 @@ How they behave:
 | `legacyconnector.shotSeed` | long | `20241022` | runtime | World seed of the screenshot test. |
 | `legacyconnector.shotServer` | string | empty | runtime | host:port of a remote server the screenshot test joins. |
 | `legacyconnector.shotSkip` | string | empty | runtime | Comma list of mod ids or block/item ids the screenshot test leaves out. |
+| `legacyconnector.shotSkipBlocks` | string | empty | runtime | Comma list of mod ids whose block showcase the screenshot test leaves out (their items and armor stands are still shown). |
 | `legacyconnector.shotSound` | flag | `false` | runtime | Test clients (screenshot test) are muted from launch (every sound category at zero, for the session only); true keeps the game's sound settings. |
 | `legacyconnector.shotStandsPerMod` | int | `6` | runtime | Armor stands per mod in the armor stand shot (its armor worn, its tools and weapons held); 0 leaves the shot out. |
 | `legacyconnector.shotTour` | int | `6` | runtime | Number of stops of the terrain tour. |
@@ -213,7 +214,7 @@ How they behave:
 | `survey.sample` | int | `30` | loader | 1.20.1 mixin survey: number of samples per target. |
 | `triage.tables` | path | `unset` | loader | 1.20.1 mixin triage: directory with the rename tables. |
 
-### Internal (13)
+### Internal (14)
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
@@ -223,6 +224,7 @@ How they behave:
 | `legacyconnector.coremodTransformEvidence` | path | `unset` | both | Set by the loader: current-run legacy coremod transform evidence. |
 | `legacyconnector.crossVersionMods` | string | empty | both | Set by the loader: family:modId pairs, mods of another legacy version whose API the family's mods link to (they count as loaded for them). |
 | `legacyconnector.forge1201.mods` | string | empty | both | Set by the loader: ids of the 1.20.1 mods translated in place. |
+| `legacyconnector.forge1201.sources` | string | empty | both | Set by the loader: id=version of the translated mods of an older version hosted through the 1.20.1 pipeline (1.16.5 to 1.19.2). |
 | `legacyconnector.legacyApiPackages` | string | empty | both | Set by the loader: packages of the legacy APIs found in the jars. |
 | `legacyconnector.legacyApis` | string | empty | loader | Set by the loader: legacy API ids and versions found in the jars. |
 | `legacyconnector.legacySplash` | flag | `false` | both | Set by the loader: the legacy-style early loading screen is showing (the runtime's model loading progress follows it). |
