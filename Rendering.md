@@ -166,6 +166,15 @@ reference (`glAlphaFunc` `GL_GREATER`/`GL_GEQUAL`). `glGetInteger(GL_CURRENT_PRO
   world shader, lights and gas) runs in a screen render context: the hooks' own matrices apply and their plain textured copy back onto the frame
   skips the lightmap, as in 1.12.
 
+**Buffer targets** (1.7.10/1.12.2 `GL15`, `ClientArrays`): buffer ids are kept in memory for the vertex and index arrays only. An id bound to any other
+target (pixel unpack/pack buffers for texture uploads, ...) gets a real GL buffer on its first bind there, and binding 0 there unbinds, so data,
+mapping and uploads through it reach the driver.
+
+**Stencil bits** (1.7.10 `MinecraftForgeClient`): Forge 1.7.10 answered 8 stencil bits when it created the display with a stencil buffer; the
+layer always answers 8, and the first bit a mod takes (`reserveStencilBit`) gives the main render target its stencil buffer (the 1.21 target has
+none by default). OpenMods Lib takes Forge's bits then, so its own framebuffer stencil hooks (its fallback without Forge bits) have nothing to
+do. Client scenario `openblocks1710-sky`.
+
 **User vertex attributes** (`core/glsl/UserAttributes`): `glEnableVertexAttribArray`, `glVertexAttribPointer` (over the emulated buffer objects, or client memory),
 `glVertexAttribDivisor`, `glVertexAttrib4f`, vertex array objects (emulated while `render.legacyShaders` is on) and instanced draws are recorded. A
 `glDrawArrays`/`glDrawElements`/`glDrawArraysInstanced`/`glDrawElementsInstanced` while a program with user attributes is bound, and one of them has an
@@ -367,6 +376,14 @@ download only from `launcher.mojang.com` / `piston-data.mojang.com` and check th
 Not covered: entity (mob) textures (their layouts changed), animated textures (water, lava, fire, portal keep their frames) and
 sheets of 1.5.2/1.6.4 mods that have no vanilla counterpart. Offline report: `./gradlew checkLegacyMod -PlegacyJar=... -PkeepDir=<dir>`
 keeps the translated jars, then `./gradlew textureReport -PlegacyJar=<dir>/a.translated.jar`. Pictures: `docs/screenshots/modernize/`.
+
+## Entity shadows (1.7.10 to 1.4.7)
+
+A legacy entity's shadow is the one its `Render.renderShadow` drew: the radius is the renderer's `shadowSize`, times a living entity's
+`getRenderSizeModifier()` and halved for a child, the darkness its `shadowOpaque`, and the blocks it falls on and its fading are measured
+from `posY + getShadowSize()` (Forge's default is half the entity's height, so a tall mob's shadow on the floor is fainter than a modern
+one; mods return their own, 0 for projectiles). The shadow stays on the same blocks; only its source moves (`ShadowOffset1710`, through
+the same `EntityRenderDispatcher` hook as Beta entities' `ShadowOffsetB173`).
 
 ## The player's eye in legacy rendering (1.7.10)
 
