@@ -12,7 +12,7 @@ technical documentation; the [README](https://github.com/KyleBeep/Legacy-Connect
 | [Coremods](Coremods) | Legacy coremods that patch Minecraft itself: how their hooks are recorded and replayed, what works, what cannot, how to add a place |
 | [Cache and Redistribution](Cache-and-Redistribution) | What the translation cache contains, the provenance watermark, why translated jars are not loaded from mods/ |
 | [Bridges](Bridges) | Outdated dependencies replaced by modern mods, and every engine bridge with its state |
-| [Library candidates](Library-Candidates) | Modern libraries that could replace hand-rolled code (Pehkui adopted for entity size) |
+| [Library candidates](Library-Candidates) | Modern libraries that could replace hand-rolled code |
 | [World generation](World-Generation) | Biomes, world types, structures, fluids and input |
 | [Mod dimensions](Mod-Dimensions) | Dimensions registered by legacy mods, runtime dimensions, mixed 1.7.10/1.12.2 packs |
 | [Name mappings](Name-Mappings) | Readable names for numbered dimensions, biomes and unreadable block/item ids; the resolved table |
