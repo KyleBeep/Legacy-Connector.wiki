@@ -22,6 +22,7 @@ technical documentation; the [README](https://github.com/KyleBeep/Legacy-Connect
 | [Fabric 1.20.1](Fabric-1.20.1.md) | Fabric mods of 1.20.1, translated for Sinytra Connector (off by default; about 30 mods start in automatic tests, nobody has played with them yet) |
 | [Fabric 1.19.2](Fabric-1.19.2-Estimate.md) | The same for Fabric mods of 1.19.2: design and first tables (off by default, one server start) |
 | [Fabric 1.18.2](Fabric-1.18.2.md) | The same for Fabric mods of 1.18.2 (off by default, not tried in a game) |
+| [Fabric 1.16.5](Fabric-1.16.5.md) | The same for Fabric mods of 1.16.5 (off by default, not tried in a game) |
 | [Create and Sable](Create-and-Sable) | Legacy blocks on Create contraptions and Aeronautics/Sable ships |
 | [Recipes](Recipes) | Changing legacy recipes with data packs, KubeJS and MineTweaker |
 | [Configuration](Configuration) | `config/legacyconnector.properties` |
