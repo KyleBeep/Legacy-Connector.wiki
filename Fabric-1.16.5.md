@@ -2,7 +2,10 @@
 
 [Home](Home) | [Fabric 1.20.1](Fabric-1.20.1.md) | [Fabric 1.19.2](Fabric-1.19.2-Estimate.md) | [Fabric 1.18.2](Fabric-1.18.2.md) | [Forge 1.16.5](Legacy-1.16.5.md)
 
-State (2026-12-23): **groundwork, off by default (`versions.fabric1165=true`), not run in a game.** The way of a jar, the names and the install are those of
+State (2026-12-25): **experimental, on by default (`versions.fabric1165=false` turns it off).** A first set of six mods is run by GitHub on a headless server
+and client (`fabric1165-a`); nobody has played with them. On by default, the lane only moves jars that admit 1.16 and not 1.21.1, leaves Forge, NeoForge and
+Connector's own jars alone, and without Sinytra Connector or Forgified Fabric API says in one line what to install. A 1.16 jar with an open range
+(`>=1.16.2`) stays Connector's: move it into `mods/fabric-1.16.5/` yourself. The way of a jar, the names and the install are those of
 [Fabric 1.20.1](Fabric-1.20.1.md); this page has only what differs.
 
 ## What it is worth
@@ -38,6 +41,7 @@ them were there from the newer versions), 148 have none. Rows were written only 
 | `BlockEntityClientSerializable` | the loader adds the four methods 1.21.1 asks (`mc-defaults.tsv`) | 3 |
 | `TagRegistry` | tags by name, common tags under their 1.21.1 names | 3 |
 | `PlayerStream` | `PlayerLookup` | 2 |
+| a configured feature added to biomes by its id | the layer writes the placed feature of the same id (`FabricBiomes1165`) | 1 |
 | Mod Menu's old package (`io.github.prospector.modmenu.api`) | its present one, so the config button stays | 5 |
 
 The tag files `data/fabric/tags/items/{axes,hoes,pickaxes,shovels,swords,shears}.json` go to the tags of 1.21.1 in all Fabric versions (four of the 1.18.2 and
@@ -51,7 +55,7 @@ The rows are in `forward/fabric-1.16.5/`, the helpers in `org.kylebeep.legacycon
 for 1.16.5. All 35 are translated; 21 have no missing reference to Minecraft, NeoForge or Fabric API, the other 14 miss 35 symbols. Mixins are not counted: an injection
 without a place is taken out with a note, 64 notes in Redstone Tweaks alone.
 
-In a game: `tools/dev/verify.sh fabric1165-a` (seven mods, pinned) and the client scenario `fabric1165-blocks-a`.
+In a game: `tools/dev/verify.sh fabric1165-a` (six mods, pinned; Survival Additions is not among them: it uses Fabric Shield Lib without bringing it and is left out with that sentence) and the client scenario `fabric1165-blocks-a`.
 
 ## Left out: one or two mods each
 
