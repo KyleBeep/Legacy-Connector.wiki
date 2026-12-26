@@ -14,6 +14,7 @@ technical documentation; the [README](https://github.com/KyleBeep/Legacy-Connect
 | [Bridges](Bridges) | Outdated dependencies replaced by modern mods, and every engine bridge with its state |
 | [Library candidates](Library-Candidates) | Modern libraries that could replace hand-rolled code |
 | [World generation](World-Generation) | Biomes, world types, structures, fluids and input |
+| [Original worlds](Original-Worlds) | Converting a world saved by 1.7.10 to 1.12.2 Forge |
 | [Mod dimensions](Mod-Dimensions) | Dimensions registered by legacy mods, runtime dimensions, mixed 1.7.10/1.12.2 packs |
 | [Name mappings](Name-Mappings) | Readable names for numbered dimensions, biomes and unreadable block/item ids; the resolved table |
 | [Entities](Entities) | Entity hosts, AI, attributes, renderers and models |
