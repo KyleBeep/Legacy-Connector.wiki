@@ -362,7 +362,8 @@ gate failed): check the last line, do not chain after a pipe (or use `set -o pip
 
 `python -I tools/dev/shim_answers.py 1.7.10|1.12.2 --vanilla <run dir>/.legacyconnector/vanilla --classes build/classes/java/main --mappings <mappings> --mods <jars>` lists
 the shim methods that return a constant or never read a parameter although the original (the game with Forge's patches, read from the user's own copies) did more,
-ranked by the mod jars that call them. A finding is a question, not a defect: the layer may do the work elsewhere.
+ranked by the mod jars that call them. A finding is a question, not a defect: the layer may do the work elsewhere. Those answered that way are in
+`tools/dev/shim-answers-cleared.tsv` (version, `Class.method`, one line of reason) and hidden, so a run shows what is still open; `--all` prints them too.
 
 `python tools/dev/quick_check.py [base]` reads the files changed since `base` (default: where the branch left origin/master; uncommitted and new files
 count) and reports in 10 to 20 seconds, without Gradle, what a javac of the changed files does not show but the gate rejects.
@@ -587,7 +588,7 @@ after a pause (at most 4 tries); a compile error, a missing artifact and everyth
 ### Client scenarios on GitHub's runners
 
 `.github/workflows/client-scenario.yml` (Actions > **Client scenarios**, started by hand, input `scenarios`: names, a Minecraft version such as `1.16.5`
-for all pinned scenarios with a jar of it, or the groups `default`, `more`, `new`, `all`; at most 80 clients in one run, so `all` is refused by now) runs scenarios
+for all pinned scenarios with a jar of it, or the groups `default`, `more`, `new`, `all`; at most 120 clients in one run, so `all` is refused by now) runs scenarios
 of `tools/dev/verify/scenarios` under Xvfb with Mesa's software OpenGL, OpenAL's null device and `NOPERF=1`, five clients at a time. Groups are
 `tools/dev/verify/jars/client/<group>.txt`: `new` holds scenarios of fixes nobody has seen in a game; move one to `more` once it passed, or to `default` (about 130 runner minutes, 28 on the clock) when it covers something that list lacks. `attack` mines there too: a hidden test client counts as focused.
 
@@ -596,6 +597,19 @@ of `tools/dev/verify/scenarios` under Xvfb with Mesa's software OpenGL, OpenAL's
 - Scenarios with `server:` or `script:` lines run there too (the server's EULA line is the one of the server smoke job); those with `data:` do not, their archives have
   no public source. A header line `prop: legacyconnector.<name>=<value>` sets a system property for the game (and the server), and such a scenario gets a client of its own.
   Fabric jars go in `mods: fabric-1.20.1 <fragment>` (`client.py` then builds with `-PvanillaClean`, see [Fabric 1.20.1](Fabric-1.20.1.md)), native NeoForge jars in `mods: . <fragment>`.
+- A scenario without a manifest has a mod that is not on Modrinth from its author for that Minecraft version (a re-upload or a fork does not count:
+  CustomOreGen's page is not its authors', "RTG Plus" is a fork of RTG). Where only the bytes differ from a local jar, the author's Modrinth file of the
+  same or a neighbouring version is pinned. Left out of the fork's scenarios as of 2026-12-25, by the mod that is missing:
+  CoFH Core and the Thermal mods of 1.4.7 and 1.7.10: artifice1710-limestone-shading, artifice1710-ores-in-their-rock, names-every-item, te147-furnace-jei, thermal1710-tank-cache, oldart1710-grounds.
+  ChromatiCraft/DragonAPI: chromaticraft1710-* (five), own-names-and-fluids, own-eggs-and-buckets (also LOTRMod, Twilight Forest), old-names-in-a-pack.
+  Thaumcraft, Witchery: thaumcraft1710-* (four), witchery1710-* (three), biomes-opencl (also a `data:` archive without a public source).
+  Twilight Forest (before 1.20): twilight147-portal, twilight152-portal, twilight1710-wide-path, twilight1122-swamp.
+  LLibrary: noai-despawn, gear-drops-reopen, fossils1122-mammoth-trunk. Baubles: botania1122-click-armour-on, botania1710-pink-wither.
+  EnderIO/EnderZoo/Railcraft 1.7.10: enderio1710-anvil, enderzoo1710-splash-and-skull, railcraft1710-anvil. CTM 1.12.2: ntm1122-bomb, ntm1122-cables.
+  One mod each: abyssalcraft1122-structure-files, atg1710-world, avp1122-marine-heard, betweenlands316-* (two), cog1122-command-list,
+  coloredredstone1122-vanilla-items, dh1710-far-land, huajiage1122-chest-loot, ic2125-macerator, manametal1710-biome-map, morph1710-kill-and-change,
+  otg1122-world, portalgun1710-walk-through, projecte1710-katar, riov1710-plants, rivalrebels1710-every-weapon, rtg1122-world,
+  runicdungeons1710-portal, shadowworld1710-structure-files, tconstruct164-smeltery, tconstruct164-tool, vytra1122-ender-staff.
 - `client.py` ends a start about ten seconds after the log says that mod loading failed ("Cowardly refusing to send event ... to a broken mod state", "Failed to wait for future ..., N errors found"), with the cause
   logged before it as the result; a crash report written in that time is used instead.
 - `ci_client.py` passes a scenario only when `client.py` says `PASS` and every `expect` line has its answer in the output; SKIP, a timeout, a crash report or a missing
